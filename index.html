@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Estudantes">
+<meta name="theme-color" content="#1a3a5c">
+<link rel="manifest" href="data:application/json,{
+  &quot;name&quot;:&quot;Acompanhamento de Estudantes&quot;,
+  &quot;short_name&quot;:&quot;Estudantes&quot;,
+  &quot;start_url&quot;:&quot;.&quot;,
+  &quot;display&quot;:&quot;standalone&quot;,
+  &quot;background_color&quot;:&quot;#f0f4f8&quot;,
+  &quot;theme_color&quot;:&quot;#1a3a5c&quot;,
+  &quot;icons&quot;:[{&quot;src&quot;:&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%231a3a5c'/%3E%3Ctext y='.9em' font-size='80' x='10'%3E📋%3C/text%3E%3C/svg%3E&quot;,&quot;sizes&quot;:&quot;any&quot;,&quot;type&quot;:&quot;image/svg+xml&quot;}]
+}">
+<title>Acompanhamento de Estudantes</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@400;500;600;700&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{
+    --azul:#1a3a5c;--azul-medio:#2e6da4;--azul-claro:#e8f0f8;
+    --verde:#1e8449;--cinza:#f0f4f8;--texto:#1a2535;--texto2:#5a7a99;
+    --borda:#c8d8e8;--card:#ffffff;--perigo:#c0392b;--laranja:#e67e22;
+  }
+  body{font-family:'Lora',Georgia,serif;background:var(--cinza);color:var(--texto);min-height:100vh}
+  .topbar{background:var(--azul);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(26,58,92,.35)}
+  .topbar-back{background:none;border:none;color:rgba(255,255,255,.85);font-size:26px;cursor:pointer;padding:0 6px 0 0;line-height:1;flex-shrink:0}
+  .topbar-info{flex:1;min-width:0}
+  .topbar-title{font-family:'DM Sans',sans-serif;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .topbar-sub{font-family:'Lora',serif;font-size:11px;opacity:.7;margin-top:1px}
+  .topbar-action{background:var(--verde);color:#fff;border:none;border-radius:8px;padding:8px 12px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;cursor:pointer;flex-shrink:0;white-space:nowrap}
+  .topbar-action:disabled{background:#7a9ab8}
+  .topbar-icon{background:none;border:none;color:rgba(255,255,255,.85);font-size:20px;cursor:pointer;padding:0 0 0 8px;line-height:1;flex-shrink:0}
+  .container{max-width:600px;margin:0 auto;padding:20px 16px 40px}
+  .card{background:var(--card);border-radius:12px;box-shadow:0 2px 14px rgba(26,58,92,.07);overflow:hidden;margin-bottom:12px}
+  .card-body{padding:16px 18px}
+  .btn{padding:11px 18px;border-radius:9px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;transition:opacity .15s,transform .1s;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+  .btn:active{transform:scale(.97);opacity:.88}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btn-primary{background:var(--azul);color:#fff}
+  .btn-green{background:var(--verde);color:#fff}
+  .btn-ghost{background:transparent;color:var(--texto2);border:1.5px solid var(--borda)}
+  .btn-danger{background:var(--perigo);color:#fff}
+  .btn-orange{background:var(--laranja);color:#fff}
+  .btn-full{width:100%}
+  .field{margin-bottom:16px}
+  .label{display:block;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:700;color:var(--texto2);text-transform:uppercase;letter-spacing:.6px;margin-bottom:7px}
+  input[type=text],input[type=number],input[type=date],textarea,select{width:100%;padding:11px 14px;border-radius:9px;border:1.5px solid var(--borda);font-family:'Lora',serif;font-size:14px;color:var(--texto);background:#fafcff;outline:none;transition:border-color .15s;-webkit-appearance:none}
+  input:focus,textarea:focus,select:focus{border-color:var(--azul-medio)}
+  textarea{resize:vertical;min-height:130px;line-height:1.65}
+  .tags-grid{display:flex;flex-wrap:wrap;gap:7px}
+  .tag{display:inline-flex;align-items:center;gap:4px;padding:6px 11px;border-radius:20px;font-family:'DM Sans',sans-serif;font-size:12px;cursor:pointer;border:1.5px solid var(--borda);color:#888;background:transparent;transition:all .15s;user-select:none;-webkit-user-select:none}
+  .tag.ativo{font-weight:600}
+  .estudante-item{padding:15px 18px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;border-bottom:1px solid var(--borda);transition:background .12s}
+  .estudante-item:last-child{border-bottom:none}
+  .estudante-item:active{background:var(--azul-claro)}
+  .estudante-nome{font-size:15px;font-weight:600;color:var(--azul);margin-bottom:2px}
+  .estudante-meta{font-family:'DM Sans',sans-serif;font-size:12px;color:var(--texto2)}
+  .arrow{font-size:20px;color:var(--borda)}
+  .reg-item{padding:14px 18px;border-bottom:1px solid #eef2f7;cursor:pointer;transition:background .12s}
+  .reg-item:last-child{border-bottom:none}
+  .reg-item:active{background:var(--azul-claro)}
+  .reg-data{font-family:'DM Sans',sans-serif;font-size:11px;color:var(--texto2);margin-bottom:6px}
+  .reg-cats{margin-bottom:7px}
+  .reg-cat-tag{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:11px;margin-right:4px;margin-bottom:3px}
+  .reg-texto{font-size:13px;color:#445;line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .empty{text-align:center;padding:48px 20px;color:var(--texto2);font-family:'DM Sans',sans-serif}
+  .empty-icon{font-size:42px;margin-bottom:12px}
+  .empty-text{font-size:14px;line-height:1.6}
+  .section-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+  .section-label{font-family:'DM Sans',sans-serif;font-size:12px;color:var(--texto2)}
+  .reg-full-text{font-size:14px;line-height:1.8;color:var(--texto);white-space:pre-wrap}
+  .action-row{display:flex;gap:10px;margin-top:20px;padding-top:16px;border-top:1px solid #eef2f7}
+  .action-row .btn{flex:1}
+  .overlay{position:fixed;inset:0;background:rgba(26,58,92,.6);display:flex;align-items:center;justify-content:center;z-index:999;backdrop-filter:blur(3px)}
+  .overlay-box{background:#fff;border-radius:16px;padding:28px 24px;text-align:center;max-width:300px;width:90%;box-shadow:0 8px 40px rgba(0,0,0,.25)}
+  .overlay-icon{font-size:40px;margin-bottom:12px}
+  .overlay-title{font-family:'DM Sans',sans-serif;font-size:16px;font-weight:700;color:var(--azul);margin-bottom:8px}
+  .overlay-text{font-size:13px;color:var(--texto2);line-height:1.6}
+  .row-2{display:grid;grid-template-columns:1fr 2fr;gap:12px}
+  .row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+  .tela{animation:fadeIn .18s ease}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+  /* BOTTOM NAV */
+  .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--borda);display:flex;z-index:90;box-shadow:0 -2px 12px rgba(26,58,92,.08)}
+  .bottom-nav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 4px 8px;cursor:pointer;border:none;background:none;font-family:'DM Sans',sans-serif;font-size:10px;color:var(--texto2);transition:color .15s;gap:3px}
+  .bottom-nav-item.ativo{color:var(--azul)}
+  .bottom-nav-item .nav-icon{font-size:20px;line-height:1}
+  .with-nav{padding-bottom:80px!important}
+
+  /* VISÃO GERAL */
+  .stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+  .stat-card{background:var(--card);border-radius:12px;padding:14px 16px;box-shadow:0 2px 10px rgba(26,58,92,.07);text-align:center}
+  .stat-num{font-family:'DM Sans',sans-serif;font-size:28px;font-weight:700;color:var(--azul);line-height:1}
+  .stat-label{font-family:'DM Sans',sans-serif;font-size:11px;color:var(--texto2);margin-top:4px}
+  .cat-bar{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .cat-bar-label{font-family:'DM Sans',sans-serif;font-size:12px;color:var(--texto);width:160px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cat-bar-track{flex:1;height:8px;background:#eef2f7;border-radius:4px;overflow:hidden}
+  .cat-bar-fill{height:100%;border-radius:4px;transition:width .4s}
+  .cat-bar-num{font-family:'DM Sans',sans-serif;font-size:12px;color:var(--texto2);width:24px;text-align:right;flex-shrink:0}
+  .recent-item{padding:12px 16px;border-bottom:1px solid #eef2f7;cursor:pointer}
+  .recent-item:last-child{border-bottom:none}
+  .recent-item:active{background:var(--azul-claro)}
+  .recent-nome{font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;color:var(--azul-medio);margin-bottom:3px}
+  .section-title{font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;color:var(--azul);text-transform:uppercase;letter-spacing:.7px;margin-bottom:10px;padding:0 2px}
+
+  /* CONFIGURAÇÕES */
+  .config-section-title{font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;color:var(--texto2);text-transform:uppercase;letter-spacing:.7px;margin:20px 0 10px;padding:0 2px}
+  .info-box{background:var(--azul-claro);border-radius:10px;padding:12px 14px;margin-bottom:16px}
+  .info-box-text{font-family:'DM Sans',sans-serif;font-size:12px;color:var(--azul);line-height:1.6}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const CATEGORIAS=[
+  {id:"desregulacao",label:"Desregulação emocional",cor:"#E74C3C",icon:"⚡"},
+  {id:"conflito",label:"Conflito com colega",cor:"#E67E22",icon:"🔥"},
+  {id:"avanco",label:"Avanço acadêmico",cor:"#27AE60",icon:"⭐"},
+  {id:"positivo",label:"Comportamento positivo",cor:"#2980B9",icon:"✨"},
+  {id:"familiar",label:"Informação familiar",cor:"#8E44AD",icon:"🏠"},
+  {id:"academico",label:"Dificuldade acadêmica",cor:"#7F8C8D",icon:"📚"},
+  {id:"saude",label:"Saúde / bem-estar",cor:"#16A085",icon:"💙"},
+  {id:"outro",label:"Outro",cor:"#95A5A6",icon:"📝"},
+];
+
+const ESTUDANTES_PADRAO=[
+  {id:"miguel",nome:"Miguel",idade:"8",turma:"3º Ano"},
+  {id:"anaheloisa",nome:"Ana Heloísa",idade:"8",turma:"3º Ano"},
+];
+
+const REGISTRO_PADRAO=[{
+  id:"reg_001",estudanteId:"anaheloisa",data:"2026-05-21",
+  categorias:["desregulacao","conflito","familiar"],
+  texto:`No dia 21 de maio de 2026, apresentou episódio de desregulação emocional no contexto escolar após não conseguir sentar-se no primeiro lugar de uma fileira da sala. Nesse momento, iniciou choro intenso e tentou agredir um colega por meio de chutes e empurrões. Posteriormente, a responsável pela estudante informou, por mensagem, que Ana também havia apresentado desregulação emocional em casa, chorando e utilizando palavras inadequadas ao demonstrar preocupação e insegurança em relação à realização da avaliação de Matemática.\n\nDurante o período da avaliação, a estudante contou com apoio de colegas para conseguir reorganizar-se emocionalmente e participar da atividade proposta. As estudantes Ana Clara, Letícia e Maria Beatriz auxiliaram no processo de regulação emocional e incentivo à participação.`
+}];
+
+const CONFIG_PADRAO={turma:"3º Ano",turno:"Tarde",qtdEstudantes:"31"};
+
+let state={
+  tela:"lista",
+  estudantes:[],registros:[],config:{...CONFIG_PADRAO},
+  estudanteSel:null,registroSel:null,gerandoPdf:false,
+  form:{nome:"",idade:"",turma:""},
+  reg:{data:hoje(),cats:[],texto:""},
+  configForm:{...CONFIG_PADRAO},
+};
+
+function hoje(){return new Date().toISOString().split("T")[0]}
+function formatarData(d){if(!d)return"";const[y,m,dd]=d.split("-");return`${dd}/${m}/${y}`}
+function gerarId(){return"id_"+Math.random().toString(36).substr(2,9)}
+function regsDoEstudante(eId){return state.registros.filter(r=>r.estudanteId===eId).sort((a,b)=>b.data.localeCompare(a.data))}
+
+function salvar(){
+  try{
+    localStorage.setItem("estudantes_v3",JSON.stringify(state.estudantes));
+    localStorage.setItem("registros_v3",JSON.stringify(state.registros));
+    localStorage.setItem("config_v3",JSON.stringify(state.config));
+  }catch(e){}
+}
+
+function carregar(){
+  try{
+    const e=localStorage.getItem("estudantes_v3");
+    const r=localStorage.getItem("registros_v3");
+    const c=localStorage.getItem("config_v3");
+    state.estudantes=e?JSON.parse(e):[...ESTUDANTES_PADRAO];
+    state.registros=r?JSON.parse(r):[...REGISTRO_PADRAO];
+    state.config=c?JSON.parse(c):{...CONFIG_PADRAO};
+  }catch(e){
+    state.estudantes=[...ESTUDANTES_PADRAO];
+    state.registros=[...REGISTRO_PADRAO];
+    state.config={...CONFIG_PADRAO};
+  }
+}
+
+// BACKUP
+function exportarBackup(){
+  const dados={
+    versao:3,
+    exportadoEm:new Date().toISOString(),
+    estudantes:state.estudantes,
+    registros:state.registros,
+    config:state.config,
+  };
+  const json=JSON.stringify(dados,null,2);
+  const blob=new Blob([json],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  const data=new Date().toLocaleDateString("pt-BR").replace(/\//g,"-");
+  a.href=url; a.download=`backup_estudantes_${data}.json`;
+  a.click(); URL.revokeObjectURL(url);
+  localStorage.setItem("ultimo_backup",new Date().toISOString());
+  alert("Backup exportado com sucesso! Salve o arquivo no Google Drive ou e-mail.");
+}
+
+function importarBackup(arquivo){
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    try{
+      const dados=JSON.parse(ev.target.result);
+      if(!dados.estudantes||!dados.registros){alert("Arquivo inválido.");return;}
+      if(!confirm(`Importar backup de ${dados.exportadoEm?new Date(dados.exportadoEm).toLocaleDateString("pt-BR"):"data desconhecida"}?\n\nIsso vai substituir todos os dados atuais.`))return;
+      state.estudantes=dados.estudantes||[];
+      state.registros=dados.registros||[];
+      state.config=dados.config||{...CONFIG_PADRAO};
+      salvar();
+      alert("Backup restaurado com sucesso!");
+      render();
+    }catch(e){alert("Erro ao ler o arquivo. Verifique se é um backup válido.");}
+  };
+  reader.readAsText(arquivo);
+}
+
+function verificarLembreteBackup(){
+  const cfg=JSON.parse(localStorage.getItem("config_backup")||"{}");
+  if(!cfg.intervalo||cfg.intervalo==="nunca")return;
+  const ultimo=localStorage.getItem("ultimo_backup");
+  if(!ultimo)return;
+  const diasDesde=Math.floor((new Date()-new Date(ultimo))/(1000*60*60*24));
+  const limite=cfg.intervalo==="diario"?1:cfg.intervalo==="semanal"?7:30;
+  if(diasDesde>=limite){
+    setTimeout(()=>{
+      if(confirm(`⚠️ Lembrete de backup!\n\nÚltimo backup: há ${diasDesde} dia(s).\n\nDeseja exportar agora?`)){
+        exportarBackup();
+      }
+    },1200);
+  }
+}
+
+
+// DOM HELPERS
+function el(tag,attrs={},...children){
+  const e=document.createElement(tag);
+  Object.entries(attrs).forEach(([k,v])=>{
+    if(k==="class")e.className=v;
+    else if(k==="style")e.style.cssText=v;
+    else if(k.startsWith("on"))e.addEventListener(k.slice(2).toLowerCase(),v);
+    else e.setAttribute(k,v);
+  });
+  children.forEach(c=>{if(c!=null)e.appendChild(typeof c==="string"?document.createTextNode(c):c)});
+  return e;
+}
+function div(cls,...children){return el("div",cls?{class:cls}:{},...children)}
+
+function topbar(titulo,sub,backFn,actionLabel,actionFn,actionDisabled){
+  const bar=div("topbar");
+  if(backFn)bar.appendChild(el("button",{class:"topbar-back",onClick:backFn},"‹"));
+  const info=div("topbar-info");
+  info.appendChild(el("div",{class:"topbar-title"},titulo));
+  if(sub)info.appendChild(el("div",{class:"topbar-sub"},sub));
+  bar.appendChild(info);
+  if(actionLabel){
+    const btn=el("button",{class:"topbar-action",onClick:actionFn},actionLabel);
+    if(actionDisabled)btn.disabled=true;
+    bar.appendChild(btn);
+  }
+  return bar;
+}
+
+function bottomNav(telaAtiva){
+  const nav=div("bottom-nav");
+  const items=[
+    {icon:"👥",label:"Estudantes",tela:"lista"},
+    {icon:"📊",label:"Visão Geral",tela:"visaoGeral"},
+    {icon:"⚙️",label:"Configurações",tela:"config"},
+  ];
+  items.forEach(item=>{
+    const btn=el("button",{class:"bottom-nav-item"+(telaAtiva===item.tela?" ativo":""),onClick:()=>{state.tela=item.tela;render()}});
+    btn.appendChild(el("span",{class:"nav-icon"},item.icon));
+    btn.appendChild(document.createTextNode(item.label));
+    nav.appendChild(btn);
+  });
+  return nav;
+}
+
+function catTag(c,small=false){
+  return el("span",{
+    class:"reg-cat-tag",
+    style:`background:${c.cor}18;color:${c.cor};border:1px solid ${c.cor}40;padding:${small?"2px 7px":"4px 10px"};border-radius:12px;font-size:${small?"11px":"12px"}`
+  },`${c.icon} ${c.label}`);
+}
+
+// ========== TELAS ==========
+
+function renderLista(){
+  const wrap=div("tela");
+  wrap.appendChild(topbar("📋 Acompanhamento",`${state.config.turma} — ${state.config.turno}`));
+  const cont=div("container with-nav");
+
+  const row=div("section-row");
+  row.appendChild(el("span",{class:"section-label"},`${state.estudantes.length} estudante(s)`));
+  row.appendChild(el("button",{class:"btn btn-primary",style:"font-size:13px;padding:9px 14px",onClick:()=>{state.form={nome:"",idade:"",turma:state.config.turma};state.tela="novoEstudante";render()}},"+ Novo estudante"));
+  cont.appendChild(row);
+
+  // Busca e filtro
+  const buscaWrap=el("div",{style:"margin-bottom:14px;display:flex;flex-direction:column;gap:8px"});
+  const iBusca=el("input",{type:"text",placeholder:"🔍 Buscar por nome...",value:state.busca||""});
+  iBusca.style.cssText="width:100%;padding:10px 14px;border-radius:9px;border:1.5px solid var(--borda);font-family:'Lora',serif;font-size:14px;background:#fafcff;outline:none";
+  iBusca.addEventListener("input",ev=>{state.busca=ev.target.value;renderListaFiltro(cont,card);});
+  buscaWrap.appendChild(iBusca);
+
+  // Filtro de turmas
+  const turmas=["Todas",...new Set(state.estudantes.map(e=>e.turma||state.config.turma))];
+  const filtroRow=el("div",{style:"display:flex;gap:6px;flex-wrap:wrap"});
+  turmas.forEach(t=>{
+    const ativo=(state.filtrTurma||"Todas")===t;
+    const btn=el("button",{
+      class:"btn",
+      style:`padding:5px 12px;font-size:12px;border-radius:20px;${ativo?"background:var(--azul);color:#fff":"background:transparent;color:var(--texto2);border:1.5px solid var(--borda)"}`
+    },t);
+    btn.addEventListener("click",()=>{state.filtrTurma=t;renderListaFiltro(cont,card);});
+    filtroRow.appendChild(btn);
+  });
+  buscaWrap.appendChild(filtroRow);
+  cont.appendChild(buscaWrap);
+
+  if(state.estudantes.length===0){
+    cont.appendChild(div("empty",el("div",{class:"empty-icon"},"👩‍🎓"),el("div",{class:"empty-text"},"Nenhum estudante cadastrado.")));
+    wrap.appendChild(cont); wrap.appendChild(bottomNav("lista")); return wrap;
+  }
+
+  const card=div("card");
+  cont.appendChild(card);
+  renderListaFiltro(cont,card);
+
+  wrap.appendChild(cont);
+  wrap.appendChild(bottomNav("lista"));
+  return wrap;
+}
+
+function renderListaFiltro(cont,card){
+  card.innerHTML="";
+  const busca=(state.busca||"").toLowerCase().trim();
+  const turmaFiltro=state.filtrTurma||"Todas";
+  let lista=state.estudantes.filter(e=>{
+    const nomeBate=!busca||e.nome.toLowerCase().includes(busca);
+    const turmaBate=turmaFiltro==="Todas"||(e.turma||state.config.turma)===turmaFiltro;
+    return nomeBate&&turmaBate;
+  });
+  if(lista.length===0){
+    card.appendChild(el("div",{style:"padding:20px 18px;text-align:center;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--texto2)"},"Nenhum estudante encontrado."));
+    return;
+  }
+  lista.forEach(e=>{
+    const qtd=regsDoEstudante(e.id).length;
+    const item=div("estudante-item");
+    const left=div(null);
+    left.appendChild(el("div",{class:"estudante-nome"},e.nome));
+    left.appendChild(el("div",{class:"estudante-meta"},`${e.turma||state.config.turma} · ${e.idade} anos · ${qtd} registro(s)`));
+    item.appendChild(left);
+    item.appendChild(el("div",{class:"arrow"},"›"));
+    item.addEventListener("click",()=>{state.estudanteSel=e;state.tela="estudante";render()});
+    card.appendChild(item);
+  });
+}
+
+function renderNovoEstudante(){
+  const wrap=div("tela");
+  wrap.appendChild(topbar("Novo Estudante",null,()=>{state.tela="lista";render()}));
+  const cont=div("container");
+  const card=div("card");
+  const body=div("card-body");
+
+  const fNome=div("field");
+  fNome.appendChild(el("label",{class:"label"},"Nome completo"));
+  const iNome=el("input",{type:"text",placeholder:"Nome do estudante",value:state.form.nome});
+  iNome.addEventListener("input",e=>state.form.nome=e.target.value);
+  fNome.appendChild(iNome); body.appendChild(fNome);
+
+  const fRow=div("row-2");
+  const fIdade=div("field");
+  fIdade.appendChild(el("label",{class:"label"},"Idade"));
+  const iIdade=el("input",{type:"number",placeholder:"8",min:"5",max:"18",value:state.form.idade});
+  iIdade.addEventListener("input",e=>state.form.idade=e.target.value);
+  fIdade.appendChild(iIdade); fRow.appendChild(fIdade);
+
+  const fTurma=div("field");
+  fTurma.appendChild(el("label",{class:"label"},"Turma"));
+  const iTurma=el("input",{type:"text",placeholder:state.config.turma,value:state.form.turma||state.config.turma});
+  iTurma.addEventListener("input",e=>state.form.turma=e.target.value);
+  fTurma.appendChild(iTurma); fRow.appendChild(fTurma);
+  body.appendChild(fRow);
+
+  const btnRow=el("div",{style:"display:flex;gap:10px;margin-top:4px"});
+  btnRow.appendChild(el("button",{class:"btn btn-ghost",style:"flex:1",onClick:()=>{state.tela="lista";render()}},"Cancelar"));
+  btnRow.appendChild(el("button",{class:"btn btn-primary",style:"flex:2",onClick:()=>{
+    if(!state.form.nome.trim())return;
+    state.estudantes.push({id:gerarId(),nome:state.form.nome.trim(),idade:state.form.idade,turma:state.form.turma||state.config.turma});
+    salvar(); state.tela="lista"; render();
+  }},"Cadastrar"));
+  body.appendChild(btnRow);
+  card.appendChild(body); cont.appendChild(card); wrap.appendChild(cont);
+  return wrap;
+}
+
+function renderEditarEstudante(){
+  const e=state.estudanteSel;
+  const wrap=div("tela");
+  wrap.appendChild(topbar("Editar Estudante",null,()=>{state.tela="estudante";render()}));
+  const cont=div("container");
+  const card=div("card");
+  const body=div("card-body");
+
+  const fNome=div("field");
+  fNome.appendChild(el("label",{class:"label"},"Nome completo"));
+  const iNome=el("input",{type:"text",placeholder:"Nome do estudante",value:state.form.nome});
+  iNome.addEventListener("input",ev=>state.form.nome=ev.target.value);
+  fNome.appendChild(iNome); body.appendChild(fNome);
+
+  const fRow=div("row-2");
+  const fIdade=div("field");
+  fIdade.appendChild(el("label",{class:"label"},"Idade"));
+  const iIdade=el("input",{type:"number",placeholder:"8",min:"5",max:"18",value:state.form.idade});
+  iIdade.addEventListener("input",ev=>state.form.idade=ev.target.value);
+  fIdade.appendChild(iIdade); fRow.appendChild(fIdade);
+
+  const fTurma=div("field");
+  fTurma.appendChild(el("label",{class:"label"},"Turma"));
+  const iTurma=el("input",{type:"text",placeholder:state.config.turma,value:state.form.turma});
+  iTurma.addEventListener("input",ev=>state.form.turma=ev.target.value);
+  fTurma.appendChild(iTurma); fRow.appendChild(fTurma);
+  body.appendChild(fRow);
+
+  const btnRow=el("div",{style:"display:flex;gap:10px;margin-top:4px"});
+  btnRow.appendChild(el("button",{class:"btn btn-ghost",style:"flex:1",onClick:()=>{state.tela="estudante";render()}},"Cancelar"));
+  btnRow.appendChild(el("button",{class:"btn btn-primary",style:"flex:2",onClick:()=>{
+    if(!state.form.nome.trim())return;
+    const idx=state.estudantes.findIndex(x=>x.id===e.id);
+    if(idx!==-1){
+      state.estudantes[idx]={...state.estudantes[idx],nome:state.form.nome.trim(),idade:state.form.idade,turma:state.form.turma||state.config.turma};
+      state.estudanteSel=state.estudantes[idx];
+    }
+    salvar(); state.tela="estudante"; render();
+  }},"Salvar"));
+  body.appendChild(btnRow);
+  card.appendChild(body); cont.appendChild(card); wrap.appendChild(cont);
+  return wrap;
+}
+
+function renderEstudante(){
+  const e=state.estudanteSel;
+  const regs=regsDoEstudante(e.id);
+  const abaAtiva=state.abaEstudante||"registros";
+  const wrap=div("tela");
+  wrap.appendChild(topbar(e.nome,`${e.turma||state.config.turma} · ${e.idade} anos`,
+    ()=>{state.tela="lista";render()},
+    state.gerandoPdf?"Gerando...":"📄 PDF",
+    ()=>gerarPDF(),
+    state.gerandoPdf||regs.length===0
+  ));
+
+  // Abas
+  const abas=el("div",{style:"background:#fff;display:flex;border-bottom:2px solid var(--borda);position:sticky;top:57px;z-index:50"});
+  [["registros","📝 Registros"],["perfil","👤 Perfil"]].forEach(([id,label])=>{
+    const ativo=abaAtiva===id;
+    const tab=el("button",{
+      style:`flex:1;padding:12px;border:none;background:none;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:${ativo?"700":"500"};color:${ativo?"var(--azul)":"var(--texto2)"};border-bottom:${ativo?"3px solid var(--azul)":"3px solid transparent"};cursor:pointer;margin-bottom:-2px`
+    },label);
+    tab.addEventListener("click",()=>{state.abaEstudante=id;render();});
+    abas.appendChild(tab);
+  });
+  wrap.appendChild(abas);
+
+  const cont=div("container");
+
+  if(abaAtiva==="registros"){
+    const topRow=el("div",{style:"display:flex;gap:10px;margin-bottom:16px"});
+    topRow.appendChild(el("button",{class:"btn btn-primary",style:"flex:3",onClick:()=>{
+      state.reg={data:hoje(),cats:[],texto:""};state.tela="novoRegistro";render();
+    }},"+ Novo registro"));
+    topRow.appendChild(el("button",{class:"btn btn-ghost",style:"flex:1;padding:11px 10px;font-size:16px",onClick:()=>{
+      state.form={nome:e.nome,idade:e.idade,turma:e.turma||state.config.turma};
+      state.tela="editarEstudante";render();
+    }},"✏️"));
+    topRow.appendChild(el("button",{class:"btn btn-danger",style:"flex:1;padding:11px 10px;font-size:16px",onClick:()=>{
+      if(confirm(`Excluir ${e.nome} e todos os seus registros?`)){
+        state.estudantes=state.estudantes.filter(x=>x.id!==e.id);
+        state.registros=state.registros.filter(x=>x.estudanteId!==e.id);
+        salvar(); state.tela="lista"; render();
+      }
+    }},"🗑"));
+    cont.appendChild(topRow);
+
+    if(regs.length===0){
+      cont.appendChild(div("empty",el("div",{class:"empty-icon"},"📝"),el("div",{class:"empty-text"},"Nenhum registro ainda.")));
+    } else {
+      const card=div("card");
+      regs.forEach(r=>{
+        const cats=r.categorias.map(c=>CATEGORIAS.find(cat=>cat.id===c)).filter(Boolean);
+        const item=div("reg-item");
+        item.appendChild(el("div",{class:"reg-data"},formatarData(r.data)));
+        if(cats.length>0){const cd=div("reg-cats");cats.forEach(c=>cd.appendChild(catTag(c,true)));item.appendChild(cd);}
+        item.appendChild(el("div",{class:"reg-texto"},r.texto));
+        item.addEventListener("click",()=>{state.registroSel=r;state.tela="verRegistro";render()});
+        card.appendChild(item);
+      });
+      cont.appendChild(card);
+    }
+  }
+
+  if(abaAtiva==="perfil"){
+    renderPerfilAcademico(cont,e);
+  }
+
+  wrap.appendChild(cont);
+  return wrap;
+}
+
+const NIVEIS_ALFAB=[
+  {id:"pre",label:"Pré-silábico",cor:"#E74C3C"},
+  {id:"sil_sem",label:"Silábico s/ valor sonoro",cor:"#E67E22"},
+  {id:"sil_com",label:"Silábico c/ valor sonoro",cor:"#F1C40F"},
+  {id:"sil_alf",label:"Silábico-alfabético",cor:"#2ECC71"},
+  {id:"alf",label:"Alfabético",cor:"#27AE60"},
+];
+const NIVEIS_DISC=[
+  {id:"nao",label:"Não iniciado",cor:"#E74C3C"},
+  {id:"dev",label:"Em desenvolvimento",cor:"#E67E22"},
+  {id:"con",label:"Consolidado",cor:"#27AE60"},
+];
+const DISCIPLINAS=["Português","Matemática","Ciências","Geografia","História"];
+
+function renderPerfilAcademico(cont,e){
+  const perfil=e.perfil||{};
+
+  // Alfabetização
+  cont.appendChild(el("div",{class:"section-title"},"Nível de Alfabetização"));
+  const cardAlf=div("card");
+  const bodyAlf=div("card-body");
+  const nivelAtual=perfil.alfabetizacao||"";
+  const tagsAlf=div("tags-grid");
+  NIVEIS_ALFAB.forEach(n=>{
+    const ativo=nivelAtual===n.id;
+    const t=el("span",{class:"tag"+(ativo?" ativo":""),style:ativo?`border-color:${n.cor};background:${n.cor}18;color:${n.cor}`:""});
+    t.appendChild(document.createTextNode(n.label));
+    t.addEventListener("click",()=>{
+      const idx=state.estudantes.findIndex(x=>x.id===e.id);
+      if(idx!==-1){
+        state.estudantes[idx].perfil={...state.estudantes[idx].perfil||{},alfabetizacao:n.id};
+        state.estudanteSel=state.estudantes[idx];
+        salvar(); render();
+      }
+    });
+    tagsAlf.appendChild(t);
+  });
+  bodyAlf.appendChild(tagsAlf);
+  cardAlf.appendChild(bodyAlf); cont.appendChild(cardAlf);
+
+  // Disciplinas
+  cont.appendChild(el("div",{class:"section-title",style:"margin-top:20px"},"Domínio por Disciplina"));
+  DISCIPLINAS.forEach(disc=>{
+    const key=disc.toLowerCase().replace(/[^a-z]/g,"");
+    const dadosDisc=perfil[key]||{nivel:"",obs:""};
+    const cardDisc=div("card");
+    cardDisc.style.marginBottom="10px";
+    const bodyDisc=div("card-body");
+    bodyDisc.appendChild(el("div",{style:"font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;color:var(--azul);margin-bottom:10px"},disc));
+
+    // Nível
+    const tagsDisc=div("tags-grid");
+    tagsDisc.style.marginBottom="10px";
+    NIVEIS_DISC.forEach(n=>{
+      const ativo=dadosDisc.nivel===n.id;
+      const t=el("span",{class:"tag"+(ativo?" ativo":""),style:ativo?`border-color:${n.cor};background:${n.cor}18;color:${n.cor}`:""});
+      t.appendChild(document.createTextNode(n.label));
+      t.addEventListener("click",()=>{
+        const idx=state.estudantes.findIndex(x=>x.id===e.id);
+        if(idx!==-1){
+          const p={...state.estudantes[idx].perfil||{}};
+          p[key]={...p[key]||{},nivel:n.id};
+          state.estudantes[idx].perfil=p;
+          state.estudanteSel=state.estudantes[idx];
+          salvar(); render();
+        }
+      });
+      tagsDisc.appendChild(t);
+    });
+    bodyDisc.appendChild(tagsDisc);
+
+    // Observação
+    const iObs=el("textarea",{placeholder:`Observações sobre ${disc}...`,style:"min-height:64px;font-size:13px"});
+    iObs.value=dadosDisc.obs||"";
+    iObs.addEventListener("blur",ev=>{
+      const idx=state.estudantes.findIndex(x=>x.id===e.id);
+      if(idx!==-1){
+        const p={...state.estudantes[idx].perfil||{}};
+        p[key]={...p[key]||{},obs:ev.target.value};
+        state.estudantes[idx].perfil=p;
+        state.estudanteSel=state.estudantes[idx];
+        salvar();
+      }
+    });
+    bodyDisc.appendChild(iObs);
+    cardDisc.appendChild(bodyDisc); cont.appendChild(cardDisc);
+  });
+}
+
+function renderNovoRegistro(){
+  const e=state.estudanteSel;
+  const wrap=div("tela");
+  wrap.appendChild(topbar("Novo Registro",e.nome,()=>{state.tela="estudante";render()}));
+  const cont=div("container");
+  const card=div("card");
+  const body=div("card-body");
+
+  const fData=div("field");
+  fData.appendChild(el("label",{class:"label"},"Data"));
+  const iData=el("input",{type:"date",value:state.reg.data});
+  iData.addEventListener("change",ev=>state.reg.data=ev.target.value);
+  fData.appendChild(iData); body.appendChild(fData);
+
+  const fCats=div("field");
+  fCats.appendChild(el("label",{class:"label"},"Categorias"));
+  const tagsDiv=div("tags-grid");
+  CATEGORIAS.forEach(c=>{
+    const ativo=state.reg.cats.includes(c.id);
+    const t=el("span",{class:"tag"+(ativo?" ativo":""),style:ativo?`border-color:${c.cor};background:${c.cor}18;color:${c.cor}`:""});
+    t.appendChild(document.createTextNode(`${c.icon} ${c.label}`));
+    t.addEventListener("click",()=>{
+      state.reg.cats=state.reg.cats.includes(c.id)?state.reg.cats.filter(x=>x!==c.id):[...state.reg.cats,c.id];
+      render();
+    });
+    tagsDiv.appendChild(t);
+  });
+  fCats.appendChild(tagsDiv); body.appendChild(fCats);
+
+  const fTexto=div("field");
+  fTexto.appendChild(el("label",{class:"label"},"Observação"));
+  const iTexto=el("textarea",{placeholder:"Descreva o que foi observado..."});
+  iTexto.value=state.reg.texto;
+  iTexto.addEventListener("input",ev=>state.reg.texto=ev.target.value);
+  fTexto.appendChild(iTexto); body.appendChild(fTexto);
+
+  const btnRow=el("div",{style:"display:flex;gap:10px"});
+  btnRow.appendChild(el("button",{class:"btn btn-ghost",style:"flex:1",onClick:()=>{state.tela="estudante";render()}},"Cancelar"));
+  btnRow.appendChild(el("button",{class:"btn btn-primary",style:"flex:2",onClick:()=>{
+    if(!state.reg.texto.trim())return;
+    state.registros.unshift({id:gerarId(),estudanteId:e.id,data:state.reg.data,categorias:[...state.reg.cats],texto:state.reg.texto.trim()});
+    salvar(); state.tela="estudante"; render();
+  }},"Salvar registro"));
+  body.appendChild(btnRow);
+  card.appendChild(body); cont.appendChild(card); wrap.appendChild(cont);
+  return wrap;
+}
+
+function renderVerRegistro(){
+  const r=state.registroSel;
+  const e=state.estudanteSel;
+  const cats=r.categorias.map(c=>CATEGORIAS.find(cat=>cat.id===c)).filter(Boolean);
+  const wrap=div("tela");
+  wrap.appendChild(topbar(`Registro — ${formatarData(r.data)}`,e?.nome,()=>{state.tela="estudante";render()}));
+  const cont=div("container");
+  const card=div("card");
+  const body=div("card-body");
+  if(cats.length>0){
+    const cd=div("reg-cats",null);
+    cd.style.marginBottom="14px";
+    cats.forEach(c=>cd.appendChild(catTag(c)));
+    body.appendChild(cd);
+  }
+  body.appendChild(el("div",{class:"reg-full-text"},r.texto));
+  const ar=div("action-row");
+  ar.appendChild(el("button",{class:"btn btn-ghost",onClick:()=>{state.tela="estudante";render()}},"Voltar"));
+  ar.appendChild(el("button",{class:"btn btn-danger",onClick:()=>{
+    if(confirm("Excluir este registro?")){
+      state.registros=state.registros.filter(x=>x.id!==r.id);
+      salvar(); state.tela="estudante"; render();
+    }
+  }},"Excluir"));
+  body.appendChild(ar);
+  card.appendChild(body); cont.appendChild(card); wrap.appendChild(cont);
+  return wrap;
+}
+
+// VISÃO GERAL
+function renderVisaoGeral(){
+  const wrap=div("tela");
+  wrap.appendChild(topbar("📊 Visão Geral",`${state.config.turma} — ${state.config.turno}`));
+  const cont=div("container with-nav");
+
+  const totalRegs=state.registros.length;
+  const totalEst=state.estudantes.length;
+  const hoje7=new Date(); hoje7.setDate(hoje7.getDate()-7);
+  const regsRecentes=state.registros.filter(r=>r.data>=hoje7.toISOString().split("T")[0]).length;
+
+  // Stats
+  const grid=div("stats-grid");
+  [[totalEst,"Estudantes","👥"],[totalRegs,"Registros","📝"],[regsRecentes,"Últimos 7 dias","📅"],[state.config.qtdEstudantes,"Total na turma","🏫"]].forEach(([num,label,icon])=>{
+    const sc=div("stat-card");
+    sc.appendChild(el("div",{class:"stat-num"},`${icon} ${num}`));
+    sc.appendChild(el("div",{class:"stat-label"},label));
+    grid.appendChild(sc);
+  });
+  cont.appendChild(grid);
+
+  // Registros por estudante
+  cont.appendChild(el("div",{class:"section-title"},"Registros por estudante"));
+  const cardEst=div("card");
+  const cardEstBody=div("card-body");
+  const maxRegs=Math.max(...state.estudantes.map(e=>regsDoEstudante(e.id).length),1);
+  if(state.estudantes.length===0){
+    cardEstBody.appendChild(el("div",{style:"color:var(--texto2);font-family:'DM Sans',sans-serif;font-size:13px"},"Nenhum estudante cadastrado."));
+  } else {
+    state.estudantes.slice().sort((a,b)=>regsDoEstudante(b.id).length-regsDoEstudante(a.id).length).forEach(e=>{
+      const qtd=regsDoEstudante(e.id).length;
+      const barRow=div("cat-bar");
+      barRow.appendChild(el("span",{class:"cat-bar-label"},e.nome));
+      const track=div("cat-bar-track");
+      const fill=el("div",{class:"cat-bar-fill",style:`width:${Math.round(qtd/maxRegs*100)}%;background:var(--azul-medio)`});
+      track.appendChild(fill); barRow.appendChild(track);
+      barRow.appendChild(el("span",{class:"cat-bar-num"},`${qtd}`));
+      cardEstBody.appendChild(barRow);
+    });
+  }
+  cardEst.appendChild(cardEstBody); cont.appendChild(cardEst);
+
+  // Ocorrências por categoria
+  cont.appendChild(el("div",{class:"section-title",style:"margin-top:20px"},"Ocorrências por categoria"));
+  const cardCat=div("card");
+  const cardCatBody=div("card-body");
+  const catCount={};
+  state.registros.forEach(r=>r.categorias.forEach(c=>{catCount[c]=(catCount[c]||0)+1}));
+  const maxCat=Math.max(...Object.values(catCount),1);
+  const catsComDados=CATEGORIAS.filter(c=>catCount[c.id]>0).sort((a,b)=>(catCount[b.id]||0)-(catCount[a.id]||0));
+  if(catsComDados.length===0){
+    cardCatBody.appendChild(el("div",{style:"color:var(--texto2);font-family:'DM Sans',sans-serif;font-size:13px"},"Nenhuma categoria registrada ainda."));
+  } else {
+    catsComDados.forEach(c=>{
+      const n=catCount[c.id]||0;
+      const barRow=div("cat-bar");
+      const labelEl=el("span",{class:"cat-bar-label"},`${c.icon} ${c.label}`);
+      barRow.appendChild(labelEl);
+      const track=div("cat-bar-track");
+      const fill=el("div",{class:"cat-bar-fill",style:`width:${Math.round(n/maxCat*100)}%;background:${c.cor}`});
+      track.appendChild(fill); barRow.appendChild(track);
+      barRow.appendChild(el("span",{class:"cat-bar-num"},`${n}`));
+      cardCatBody.appendChild(barRow);
+    });
+  }
+  cardCat.appendChild(cardCatBody); cont.appendChild(cardCat);
+
+  // Registros recentes
+  cont.appendChild(el("div",{class:"section-title",style:"margin-top:20px"},"Registros recentes"));
+  const cardRec=div("card");
+  const recentes=state.registros.slice().sort((a,b)=>b.data.localeCompare(a.data)).slice(0,5);
+  if(recentes.length===0){
+    cardRec.appendChild(el("div",{style:"padding:16px 18px;color:var(--texto2);font-family:'DM Sans',sans-serif;font-size:13px"},"Nenhum registro ainda."));
+  } else {
+    recentes.forEach(r=>{
+      const e=state.estudantes.find(x=>x.id===r.estudanteId);
+      const cats=r.categorias.map(c=>CATEGORIAS.find(cat=>cat.id===c)).filter(Boolean);
+      const item=div("recent-item");
+      item.appendChild(el("div",{class:"recent-nome"},`${e?.nome||"?"} · ${formatarData(r.data)}`));
+      if(cats.length>0){
+        const cd=div("reg-cats");
+        cats.forEach(c=>cd.appendChild(catTag(c,true)));
+        item.appendChild(cd);
+      }
+      item.appendChild(el("div",{class:"reg-texto"},r.texto));
+      item.addEventListener("click",()=>{
+        if(e){state.estudanteSel=e;state.registroSel=r;state.tela="verRegistro";render();}
+      });
+      cardRec.appendChild(item);
+    });
+  }
+  cont.appendChild(cardRec);
+
+  wrap.appendChild(cont);
+  wrap.appendChild(bottomNav("visaoGeral"));
+  return wrap;
+}
+
+// CONFIGURAÇÕES
+function renderConfig(){
+  const wrap=div("tela");
+  wrap.appendChild(topbar("⚙️ Configurações",null));
+  const cont=div("container with-nav");
+
+  cont.appendChild(el("div",{class:"info-box"},
+    el("div",{class:"info-box-text"},"As configurações da turma aparecem no cabeçalho do aplicativo e nos relatórios gerados.")
+  ));
+
+  cont.appendChild(el("div",{class:"config-section-title"},"Dados da turma"));
+  const card=div("card");
+  const body=div("card-body");
+
+  const fTurma=div("field");
+  fTurma.appendChild(el("label",{class:"label"},"Nome da turma"));
+  const iTurma=el("input",{type:"text",placeholder:"3º Ano",value:state.configForm.turma||state.config.turma});
+  iTurma.addEventListener("input",e=>state.configForm.turma=e.target.value);
+  fTurma.appendChild(iTurma); body.appendChild(fTurma);
+
+  const fRow=div("row-2");
+  const fTurno=div("field");
+  fTurno.appendChild(el("label",{class:"label"},"Turno"));
+  const iTurno=el("select");
+  ["Manhã","Tarde","Noite","Integral"].forEach(t=>{
+    const opt=el("option",{value:t},t);
+    if((state.configForm.turno||state.config.turno)===t)opt.selected=true;
+    iTurno.appendChild(opt);
+  });
+  iTurno.addEventListener("change",e=>state.configForm.turno=e.target.value);
+  fTurno.appendChild(iTurno); fRow.appendChild(fTurno);
+
+  const fQtd=div("field");
+  fQtd.appendChild(el("label",{class:"label"},"Qtd. estudantes"));
+  const iQtd=el("input",{type:"number",placeholder:"31",min:"1",max:"60",value:state.configForm.qtdEstudantes||state.config.qtdEstudantes});
+  iQtd.addEventListener("input",e=>state.configForm.qtdEstudantes=e.target.value);
+  fQtd.appendChild(iQtd); fRow.appendChild(fQtd);
+  body.appendChild(fRow);
+
+  body.appendChild(el("button",{class:"btn btn-primary btn-full",onClick:()=>{
+    state.config={
+      turma:state.configForm.turma||state.config.turma,
+      turno:state.configForm.turno||state.config.turno,
+      qtdEstudantes:state.configForm.qtdEstudantes||state.config.qtdEstudantes,
+    };
+    state.configForm={...state.config};
+    salvar();
+    alert("Configurações salvas!");
+    render();
+  }},"Salvar configurações"));
+
+  card.appendChild(body); cont.appendChild(card);
+
+  // SEÇÃO BACKUP
+  cont.appendChild(el("div",{class:"config-section-title"},"Backup dos dados"));
+
+  const cardBackup=div("card");
+  const bodyBackup=div("card-body");
+
+  // Último backup
+  const ultimoBackup=localStorage.getItem("ultimo_backup");
+  const infoBackup=ultimoBackup
+    ?`Último backup: ${new Date(ultimoBackup).toLocaleDateString("pt-BR")} às ${new Date(ultimoBackup).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}`
+    :"Nenhum backup realizado ainda.";
+  bodyBackup.appendChild(el("div",{style:"font-family:'DM Sans',sans-serif;font-size:12px;color:var(--texto2);margin-bottom:14px"},infoBackup));
+
+  // Exportar
+  bodyBackup.appendChild(el("button",{class:"btn btn-green btn-full",style:"margin-bottom:10px",onClick:()=>exportarBackup()},"⬇️ Exportar backup agora"));
+
+  // Importar
+  const inputFile=el("input",{type:"file",accept:".json",style:"display:none"});
+  inputFile.addEventListener("change",ev=>{if(ev.target.files[0])importarBackup(ev.target.files[0]);});
+  bodyBackup.appendChild(inputFile);
+  bodyBackup.appendChild(el("button",{class:"btn btn-ghost btn-full",style:"margin-bottom:18px",onClick:()=>inputFile.click()},"⬆️ Restaurar backup"));
+
+  // Lembrete
+  bodyBackup.appendChild(el("div",{class:"label"},"Lembrete automático de backup"));
+  const cfgBackup=JSON.parse(localStorage.getItem("config_backup")||"{}");
+  const selLembrete=el("select");
+  [["nunca","Desativado"],["diario","Todo dia"],["semanal","Toda semana"],["mensal","Todo mês"]].forEach(([val,label])=>{
+    const opt=el("option",{value:val},label);
+    if((cfgBackup.intervalo||"semanal")===val)opt.selected=true;
+    selLembrete.appendChild(opt);
+  });
+  selLembrete.addEventListener("change",ev=>{
+    localStorage.setItem("config_backup",JSON.stringify({intervalo:ev.target.value}));
+    alert("Lembrete salvo!");
+  });
+  bodyBackup.appendChild(selLembrete);
+
+  cardBackup.appendChild(bodyBackup);
+  cont.appendChild(cardBackup);
+
+  wrap.appendChild(cont);
+  wrap.appendChild(bottomNav("config"));
+  return wrap;
+}
+
+// GERAR PDF — local, sem IA
+function gerarPDF(){
+  const e=state.estudanteSel;
+  const regs=regsDoEstudante(e.id);
+  if(regs.length===0)return;
+
+  const perfil=e.perfil||{};
+  const nivelAlfab=NIVEIS_ALFAB.find(n=>n.id===perfil.alfabetizacao);
+  const dataGeracao=new Date().toLocaleDateString("pt-BR");
+
+  // Período coberto
+  const datas=regs.map(r=>r.data).sort();
+  const periodoInicio=formatarData(datas[0]);
+  const periodoFim=formatarData(datas[datas.length-1]);
+
+  // Contagem por categoria
+  const catCount={};
+  regs.forEach(r=>r.categorias.forEach(c=>{catCount[c]=(catCount[c]||0)+1}));
+  const catResumo=CATEGORIAS.filter(c=>catCount[c.id]).sort((a,b)=>(catCount[b.id]||0)-(catCount[a.id]||0))
+    .map(c=>`${c.icon} ${c.label}: ${catCount[c.id]} ocorrência(s)`).join("<br>");
+
+  // Perfil acadêmico HTML
+  let perfilHTML="";
+  if(nivelAlfab){
+    perfilHTML+=`<tr><td><strong>Alfabetização</strong></td><td>${nivelAlfab.label}</td></tr>`;
+  }
+  DISCIPLINAS.forEach(disc=>{
+    const key=disc.toLowerCase().replace(/[^a-z]/g,"");
+    const d=perfil[key]||{};
+    const nivel=NIVEIS_DISC.find(n=>n.id===d.nivel);
+    if(nivel||d.obs){
+      perfilHTML+=`<tr><td><strong>${disc}</strong></td><td>${nivel?nivel.label:"—"}${d.obs?`<br><em style="color:#666;font-size:12px">${d.obs}</em>`:""}</td></tr>`;
+    }
+  });
+
+  // Registros HTML
+  const regsHTML=regs.map((r,i)=>{
+    const cats=r.categorias.map(c=>CATEGORIAS.find(cat=>cat.id===c)).filter(Boolean);
+    const catsHTML=cats.map(c=>`<span style="display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;background:${c.cor}18;color:${c.cor};border:1px solid ${c.cor}40;margin:0 3px 3px 0">${c.icon} ${c.label}</span>`).join("");
+    return `
+    <div style="margin-bottom:24px;padding-bottom:20px;border-bottom:1px solid #eee">
+      <div style="font-family:'DM Sans',sans-serif;font-size:12px;color:#888;margin-bottom:6px">Registro ${regs.length-i} — ${formatarData(r.data)}</div>
+      ${catsHTML?`<div style="margin-bottom:8px">${catsHTML}</div>`:""}
+      <div style="font-size:13px;line-height:1.75;white-space:pre-wrap;color:#1a2535">${r.texto.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}</div>
+    </div>`;
+  }).join("");
+
+  const html=`<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8">
+<title>Relatório — ${e.nome}</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Georgia,serif;color:#1a1a2e;background:#fff;padding:40px;max-width:780px;margin:0 auto;font-size:13px;line-height:1.7}
+h1{font-family:Arial,sans-serif;font-size:18px;font-weight:700;color:#1a3a5c}
+h2{font-family:Arial,sans-serif;font-size:13px;font-weight:700;color:#1a3a5c;text-transform:uppercase;letter-spacing:.6px;margin:28px 0 10px;padding-bottom:4px;border-bottom:2px solid #e0e8f0}
+.header{border-bottom:3px solid #1a3a5c;padding-bottom:16px;margin-bottom:28px}
+.meta{font-family:Arial,sans-serif;font-size:11px;color:#666;margin-top:5px}
+table{width:100%;border-collapse:collapse;margin-bottom:8px}
+td{padding:7px 10px;border:1px solid #e0e8f0;font-size:13px;vertical-align:top}
+td:first-child{width:38%;background:#f5f8fc;font-family:Arial,sans-serif}
+.badge{display:inline-block;padding:3px 10px;border-radius:12px;font-size:11px;font-family:Arial,sans-serif}
+.footer{margin-top:40px;padding-top:12px;border-top:1px solid #ddd;font-family:Arial,sans-serif;font-size:10px;color:#aaa;text-align:center}
+@media print{body{padding:20px}@page{margin:1.5cm}}
+</style></head>
+<body>
+<div class="header">
+  <h1>Relatório de Acompanhamento Individual</h1>
+  <div class="meta">
+    Estudante: <strong>${e.nome}</strong> &nbsp;|&nbsp;
+    Turma: <strong>${e.turma||state.config.turma}</strong> — ${state.config.turno} &nbsp;|&nbsp;
+    Idade: <strong>${e.idade} anos</strong> &nbsp;|&nbsp;
+    Período: <strong>${periodoInicio} a ${periodoFim}</strong>
+  </div>
+</div>
+
+${perfilHTML?`<h2>Perfil Acadêmico</h2><table>${perfilHTML}</table>`:""}
+
+<h2>Resumo de Ocorrências</h2>
+<table>
+  <tr><td><strong>Total de registros</strong></td><td>${regs.length}</td></tr>
+  <tr><td><strong>Categorias registradas</strong></td><td>${catResumo||"—"}</td></tr>
+</table>
+
+<h2>Registros de Observação</h2>
+${regsHTML}
+
+<div class="footer">Gerado em ${dataGeracao} — Documento de uso pedagógico interno</div>
+</body></html>`;
+
+  const janela=window.open("","_blank");
+  if(!janela){alert("Permita pop-ups para gerar o PDF.");return;}
+  janela.document.write(html);
+  janela.document.close();
+  setTimeout(()=>{janela.print();},600);
+}
+
+function render(){
+  const app=document.getElementById("app");
+  app.innerHTML="";
+  state.configForm={...state.config};
+  const telas={lista:renderLista,novoEstudante:renderNovoEstudante,editarEstudante:renderEditarEstudante,estudante:renderEstudante,novoRegistro:renderNovoRegistro,verRegistro:renderVerRegistro,visaoGeral:renderVisaoGeral,config:renderConfig};
+  const fn=telas[state.tela];
+  if(fn)app.appendChild(fn());
+  window.scrollTo(0,0);
+}
+
+carregar();
+verificarLembreteBackup();
+render();
+</script>
+</body>
+</html>
